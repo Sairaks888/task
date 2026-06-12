@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои заметки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #0f0c29;
+            background: linear-gradient(145deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Шапка */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            animation: slideIn 0.5s ease;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(120deg, #1e1b4b, #312e81);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .username {
+            color: #1e1b4b;
+            font-weight: 500;
+            padding: 8px 16px;
+            background: #e0e7ff;
+            border-radius: 50px;
+        }
+        
+        .logout-btn {
+            padding: 8px 20px;
+            background: linear-gradient(120deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            font-family: inherit;
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Кнопка создания заметки */
+        .create-btn {
+            background: linear-gradient(120deg, #1e1b4b, #312e81);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(49, 46, 129, 0.4);
+        }
+        
+        /* Сетка заметок */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            animation: fadeIn 0.6s ease;
+        }
+        
+        .note-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .note-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1e1b4b, #312e81, #1e1b4b);
+        }
+        
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.2);
+        }
+        
+        .note-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1e1b4b;
+            margin-bottom: 12px;
+            padding-right: 40px;
+        }
+        
+        .note-content {
+            color: #64748b;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            max-height: 100px;
+            overflow: hidden;
+        }
+        
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 12px;
+            margin-top: 10px;
+        }
+        
+        .note-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .edit-btn, .delete-btn {
+            padding: 5px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .edit-btn {
+            background: #e0e7ff;
+            color: #1e1b4b;
+        }
+        
+        .edit-btn:hover {
+            background: #c7d2fe;
+        }
+        
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+        
+        /* Модальное окно для заметки */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            color: #1e1b4b;
+            font-size: 24px;
+        }
+        
+        .close-modal {
+            font-size: 32px;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: #1e1b4b;
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .modal-body input,
+        .modal-body textarea {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .modal-body input:focus,
+        .modal-body textarea:focus {
+            outline: none;
+            border-color: #312e81;
+            box-shadow: 0 0 0 3px rgba(49, 46, 129, 0.1);
+        }
+        
+        .modal-body textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .save-note {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(120deg, #1e1b4b, #312e81);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .save-note:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(49, 46, 129, 0.4);
+        }
+        
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+        }
+        
+        .empty-state h3 {
+            font-size: 24px;
+            color: #1e1b4b;
+            margin-bottom: 15px;
+        }
+        
+        .empty-state p {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+        
+        /* Сообщения */
+        .message {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 14px 24px;
+            border-radius: 50px;
+            z-index: 1100;
+            animation: slideIn 0.4s ease;
+            font-weight: 500;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        
+        .message.success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .message.error {
+            background: #ef4444;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Мои заметки</h1>
+            <div class="user-info">
+                <span class="username" id="username">{{ username }}</span>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+        
+        <button class="create-btn" onclick="openNoteModal()">
+            + Создать заметку
+        </button>
+        
+        <div id="notesContainer" class="notes-grid">
+            <!-- Заметки будут загружены сюда -->
+        </div>
+    </div>
+    
+    <!-- Модальное окно для заметки -->
+    <div id="noteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Создать заметку</h2>
+                <span class="close-modal" onclick="closeNoteModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="noteTitle" placeholder="Заголовок">
+                <textarea id="noteContent" placeholder="Содержимое заметки..."></textarea>
+                <button class="save-note" onclick="saveNote()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentEditId = null;
+        
+        function showMessage(message, type) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            msgDiv.textContent = message;
+            document.body.appendChild(msgDiv);
+            
+            setTimeout(() => {
+                msgDiv.style.animation = 'slideIn 0.4s reverse';
+                setTimeout(() => msgDiv.remove(), 400);
+            }, 3000);
+        }
+        
+        async function loadNotes() {
+            try {
+                const response = await fetch('/api/notes');
+                const data = await response.json();
+                
+                const container = document.getElementById('notesContainer');
+                
+                if (data.success && data.notes.length > 0) {
+                    container.innerHTML = '';
+                    data.notes.forEach(note => {
+                        container.appendChild(createNoteCard(note));
+                    });
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1/-1;">
+                            <h3>У вас пока нет заметок</h3>
+                            <p>Создайте свою первую заметку, чтобы начать</p>
+                            <button class="create-btn" onclick="openNoteModal()" style="margin: 0;">Создать заметку</button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                showMessage('Ошибка загрузки заметок', 'error');
+            }
+        }
+        
+        function createNoteCard(note) {
+            const card = document.createElement('div');
+            card.className = 'note-card';
+            card.onclick = () => openNoteModal(note);
+            
+            card.innerHTML = `
+                <div class="note-title">${escapeHtml(note.title)}</div>
+                <div class="note-content">${escapeHtml(note.content.substring(0, 150))}${note.content.length > 150 ? '...' : ''}</div>
+                <div class="note-meta">
+                    <span>${note.updated_at}</span>
+                    <div class="note-actions">
+                        <button class="edit-btn" onclick="event.stopPropagation(); openNoteModal(${JSON.stringify(note).replace(/"/g, '&quot;')})">Редактировать</button>
+                        <button class="delete-btn" onclick="event.stopPropagation(); deleteNote(${note.id})">Удалить</button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        function openNoteModal(note = null) {
+            const modal = document.getElementById('noteModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const titleInput = document.getElementById('noteTitle');
+            const contentInput = document.getElementById('noteContent');
+            
+            if (note) {
+                currentEditId = note.id;
+                modalTitle.textContent = 'Редактировать заметку';
+                titleInput.value = note.title;
+                contentInput.value = note.content;
+            } else {
+                currentEditId = null;
+                modalTitle.textContent = 'Создать заметку';
+                titleInput.value = '';
+                contentInput.value = '';
+            }
+            
+            modal.style.display = 'flex';
+        }
+        
+        function closeNoteModal() {
+            document.getElementById('noteModal').style.display = 'none';
+            currentEditId = null;
+        }
+        
+        async function saveNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            
+            if (!title && !content) {
+                showMessage('Заполните заголовок или содержимое', 'error');
+                return;
+            }
+            
+            const url = currentEditId ? `/api/notes/${currentEditId}` : '/api/notes';
+            const method = currentEditId ? 'PUT' : 'POST';
+            
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({title: title || 'Без названия', content: content})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(currentEditId ? 'Заметка обновлена' : 'Заметка создана', 'success');
+                    closeNoteModal();
+                    loadNotes();
+                } else {
+                    showMessage(data.message || 'Ошибка сохранения', 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка сохранения заметки', 'error');
+            }
+        }
+        
+        async function deleteNote(noteId) {
+            if (confirm('Удалить эту заметку?')) {
+                try {
+                    const response = await fetch(`/api/notes/${noteId}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showMessage('Заметка удалена', 'success');
+                        loadNotes();
+                    } else {
+                        showMessage('Ошибка удаления', 'error');
+                    }
+                } catch (error) {
+                    showMessage('Ошибка удаления заметки', 'error');
+                }
+            }
+        }
+        
+        async function logout() {
+            window.location.href = '/logout';
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Закрытие модального окна при клике вне его
+        window.onclick = function(event) {
+            const modal = document.getElementById('noteModal');
+            if (event.target === modal) {
+                closeNoteModal();
+            }
+        }
+        
+        // Загрузка заметок при старте
+        loadNotes();
+    </script>
+</body>
+</html>

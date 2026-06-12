@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добро пожаловать</title>
+    <style>
+        /* Весь CSS из предыдущей версии остается без изменений */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #0f0c29;
+            background: linear-gradient(145deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50%;
+            top: -150px;
+            right: -150px;
+            pointer-events: none;
+        }
+        
+        body::after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 50%;
+            bottom: -250px;
+            left: -250px;
+            pointer-events: none;
+        }
+        
+        .container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            padding: 0;
+            width: 90%;
+            max-width: 1300px;
+            margin: 50px auto;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .container:hover {
+            transform: translateY(-5px);
+        }
+        
+        .header {
+            background: linear-gradient(120deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .header:hover::before {
+            left: 100%;
+        }
+        
+        .header h1 {
+            font-size: 48px;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 18px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        
+        .menu {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            padding: 30px 30px 0 30px;
+            flex-wrap: wrap;
+            background: white;
+        }
+        
+        .menu button {
+            background: transparent;
+            color: #1e1b4b;
+            border: 2px solid #e0e7ff;
+            padding: 12px 32px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .menu button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: linear-gradient(120deg, #1e1b4b, #312e81);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+            z-index: -1;
+        }
+        
+        .menu button:hover {
+            color: white;
+            border-color: #312e81;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(49, 46, 129, 0.3);
+        }
+        
+        .menu button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .content {
+            padding: 40px;
+            background: white;
+            min-height: 400px;
+        }
+        
+        .welcome-card {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 24px;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .welcome-card h2 {
+            font-size: 36px;
+            color: #1e1b4b;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+        
+        .welcome-card .subtitle {
+            font-size: 18px;
+            color: #64748b;
+            line-height: 1.6;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .divider {
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, #1e1b4b, #312e81);
+            margin: 30px auto;
+            border-radius: 3px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 28px;
+            width: 90%;
+            max-width: 450px;
+            position: relative;
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        
+        .modal-content h2 {
+            font-size: 28px;
+            color: #1e1b4b;
+            margin-bottom: 30px;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+        }
+        
+        .modal-content input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 15px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .modal-content input:focus {
+            outline: none;
+            border-color: #312e81;
+            box-shadow: 0 0 0 3px rgba(49, 46, 129, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .modal-content button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(120deg, #1e1b4b, #312e81);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .modal-content button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(49, 46, 129, 0.4);
+        }
+        
+        .close {
+            position: absolute;
+            right: 25px;
+            top: 20px;
+            font-size: 32px;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.3s;
+            line-height: 1;
+        }
+        
+        .close:hover {
+            color: #1e1b4b;
+        }
+        
+        .message {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 14px 24px;
+            border-radius: 50px;
+            z-index: 1100;
+            animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        
+        .message.success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .message.error {
+            background: #ef4444;
+            color: white;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px auto;
+                width: 95%;
+            }
+            
+            .header h1 {
+                font-size: 32px;
+            }
+            
+            .menu button {
+                padding: 10px 24px;
+                font-size: 14px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .modal-content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Добро пожаловать</h1>
+            <p>ваше пространство для вдохновения</p>
+        </div>
+        
+        <div class="menu">
+            <button onclick="showRegister()">Регистрация</button>
+            <button onclick="showLogin()">Вход</button>
+        </div>
+        
+        <div class="content" id="content">
+            <div class="welcome-card">
+                <h2>С возвращением</h2>
+                <div class="divider"></div>
+                <div class="subtitle">
+                    Присоединяйтесь к нашему сообществу. <br>
+                    Делитесь идеями, находите единомышленников и создавайте что-то прекрасное вместе.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('registerModal')">&times;</span>
+            <h2>Создать аккаунт</h2>
+            <input type="text" id="regUsername" placeholder="Имя пользователя" autocomplete="off">
+            <input type="email" id="regEmail" placeholder="Электронная почта">
+            <input type="password" id="regPassword" placeholder="Пароль">
+            <input type="password" id="regConfirm" placeholder="Подтвердите пароль">
+            <button onclick="register()">Начать путешествие</button>
+        </div>
+    </div>
+    
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h2>Рады видеть снова</h2>
+            <input type="text" id="loginUsername" placeholder="Имя пользователя">
+            <input type="password" id="loginPassword" placeholder="Пароль">
+            <button onclick="login()">Войти в систему</button>
+        </div>
+    </div>
+    
+    <script>
+        function showMessage(message, type) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            msgDiv.textContent = message;
+            document.body.appendChild(msgDiv);
+            
+            setTimeout(() => {
+                msgDiv.style.animation = 'slideInRight 0.4s reverse';
+                setTimeout(() => msgDiv.remove(), 400);
+            }, 3000);
+        }
+        
+        function showRegister() {
+            document.getElementById('registerModal').style.display = 'flex';
+        }
+        
+        function showLogin() {
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+            
+            if (!username || !email || !password) {
+                showMessage('Пожалуйста, заполните все поля', 'error');
+                return;
+            }
+            
+            if (password !== confirm) {
+                showMessage('Пароли не совпадают', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, email, password})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1000);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка соединения', 'error');
+            }
+        }
+        
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!username || !password) {
+                showMessage('Пожалуйста, заполните все поля', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1000);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка соединения', 'error');
+            }
+        }
+        
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
